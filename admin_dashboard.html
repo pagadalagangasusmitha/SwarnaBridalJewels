@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Shop Admin Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .kpi-card { text-align: center; padding: 1rem; }
+  .kpi-val { font-size: 1.65rem; font-weight: 700; color: var(--maroon); }
+  .kpi-label { font-size: 0.85rem; color: var(--text-muted); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--maroon-dark);">Shop Owner Management Dashboard</h1>
+<p class="sans" style="color:var(--text-muted);margin-top:0;">
+  Manage bridal jewelry catalog, stock levels, customer orders, and Heritage Quiz coupon engagement stored in DynamoDB.
+</p>
+
+<section class="kpi-grid">
+  <div class="card kpi-card">
+    <div class="kpi-val">{{ stats.active_items }}</div>
+    <div class="kpi-label">Active Jewelry Pieces</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-val">{{ stats.total_orders }}</div>
+    <div class="kpi-label">Total Orders</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-val">{{ stats.total_revenue|inr }}</div>
+    <div class="kpi-label">Total Order Revenue</div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-val">{{ stats.coupons_redeemed }} / {{ stats.coupons_issued }}</div>
+    <div class="kpi-label">Quiz Coupons Redeemed / Issued</div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:1.5rem;">
+  <h2 style="margin-top:0;color:var(--maroon-dark);">Add New Bridal Jewelry Piece</h2>
+  <form method="post" action="{{ url_for('admin_add_jewelry') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="add-name">Piece Name</label>
+        <input id="add-name" type="text" name="name" required minlength="3" maxlength="100" class="form-control" placeholder="e.g. Thanjavur Kemp Oddiyanam">
+      </div>
+      <div class="form-group">
+        <label for="add-cat">Category</label>
+        <select id="add-cat" name="category" class="form-control" required>
+          {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="add-craft">Craftsmanship</label>
+        <select id="add-craft" name="craftsmanship" class="form-control" required>
+          {% for s in craftsmanship_styles %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="add-occ">Occasion</label>
+        <select id="add-occ" name="occasion" class="form-control" required>
+          {% for o in occasions %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="add-metal">Metal &amp; Finish</label>
+        <input id="add-metal" type="text" name="metal_finish" required class="form-control" placeholder="e.g. 22K Gold Plated Silver">
+      </div>
+      <div class="form-group">
+        <label for="add-weight">Weight (grams)</label>
+        <input id="add-weight" type="number" step="0.1" min="1" name="weight_grams" required class="form-control" placeholder="45.0">
+      </div>
+      <div class="form-group">
+        <label for="add-price">Price (INR)</label>
+        <input id="add-price" type="number" step="1" min="100" name="price_inr" required class="form-control" placeholder="18500">
+      </div>
+      <div class="form-group">
+        <label for="add-stock">Initial Stock</label>
+        <input id="add-stock" type="number" min="0" max="500" name="stock_qty" value="5" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add-motif">Illustration Motif</label>
+        <select id="add-motif" name="motif_type" class="form-control" required>
+          {% for m in motif_types %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="add-story">Traditional Design &amp; Heritage Story</label>
+      <textarea id="add-story" name="heritage_story" rows="2" required minlength="15" class="form-control" placeholder="Describe the South Indian region, traditional motifs, and bridal ritual significance..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add Piece to DynamoDB Catalog</button>
+  </form>
+</section>
+
+<section class="card" style="margin-bottom:1.5rem;">
+  <h2 style="margin-top:0;color:var(--maroon-dark);">Inventory &amp; Pricing</h2>
+  {% for item in jewelry_items %}
+    <form id="inv-form-{{ item.item_id }}" method="post" action="{{ url_for('admin_update_jewelry', item_id=item.item_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+  {% endfor %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID &amp; Name</th>
+          <th>Category</th>
+          <th>Price (INR)</th>
+          <th>Stock</th>
+          <th>Active</th>
+          <th>Save</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in jewelry_items %}
+          <tr>
+            <td>
+              <strong>{{ item.name }}</strong><br>
+              <small style="color:var(--text-muted);">{{ item.item_id }} &bull; {{ item.craftsmanship }}</small>
+            </td>
+            <td>{{ item.category }}</td>
+            <td>
+              <label for="p-{{ item.item_id }}" style="position:absolute;left:-9999px;">Price for {{ item.name }}</label>
+              <input id="p-{{ item.item_id }}" form="inv-form-{{ item.item_id }}" type="number" step="1" min="1" name="price_inr" value="{{ item.price_inr }}" class="form-control" style="width:110px;padding:0.3rem 0.45rem;">
+            </td>
+            <td>
+              <label for="s-{{ item.item_id }}" style="position:absolute;left:-9999px;">Stock for {{ item.name }}</label>
+              <input id="s-{{ item.item_id }}" form="inv-form-{{ item.item_id }}" type="number" min="0" max="500" name="stock_qty" value="{{ item.stock_qty }}" class="form-control" style="width:80px;padding:0.3rem 0.45rem;">
+            </td>
+            <td>
+              <label for="a-{{ item.item_id }}" style="position:absolute;left:-9999px;">Active status for {{ item.name }}</label>
+              <select id="a-{{ item.item_id }}" form="inv-form-{{ item.item_id }}" name="is_active" class="form-control" style="width:95px;padding:0.3rem 0.45rem;">
+                <option value="true" {% if item.is_active %}selected{% endif %}>Active</option>
+                <option value="false" {% if not item.is_active %}selected{% endif %}>Hidden</option>
+              </select>
+            </td>
+            <td>
+              <button type="submit" form="inv-form-{{ item.item_id }}" class="btn btn-outline btn-sm">Update</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:1.5rem;">
+  <h2 style="margin-top:0;color:var(--maroon-dark);">Recent Customer Orders</h2>
+  {% if orders %}
+    {% for o in orders %}
+      <form id="ord-form-{{ o.order_id }}" method="post" action="{{ url_for('admin_update_order_status', order_id=o.order_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      </form>
+    {% endfor %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Coupon</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+            <tr>
+              <td><strong>{{ o.order_id }}</strong><br><small>{{ o.created_at }}</small></td>
+              <td>{{ o.shipping_name }}<br><small style="color:var(--text-muted);">{{ o.user_email }}</small></td>
+              <td>{{ o.coupon_code if o.coupon_code != 'NONE' else '-' }}</td>
+              <td><strong>{{ o.final_total_inr|inr }}</strong></td>
+              <td>
+                <label for="ord-{{ o.order_id }}" style="position:absolute;left:-9999px;">Status for {{ o.order_id }}</label>
+                <select id="ord-{{ o.order_id }}" form="ord-form-{{ o.order_id }}" name="status" class="form-control" style="width:130px;padding:0.3rem 0.45rem;">
+                  {% for st in order_statuses %}
+                    <option value="{{ st }}" {% if o.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td><button type="submit" form="ord-form-{{ o.order_id }}" class="btn btn-outline btn-sm">Save</button></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="sans" style="color:var(--text-muted);">No orders have been placed yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2 style="margin-top:0;color:var(--maroon-dark);">Recent Heritage Quiz Coupons</h2>
+  {% if coupons %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Coupon Code</th>
+            <th>Customer</th>
+            <th>Quiz Score</th>
+            <th>Discount</th>
+            <th>Status</th>
+            <th>Order ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in coupons %}
+            <tr>
+              <td><code>{{ c.coupon_code }}</code></td>
+              <td>{{ c.user_email }}</td>
+              <td>{{ c.quiz_score }}/{{ c.quiz_total }}</td>
+              <td>{{ c.discount_percent }}%</td>
+              <td>
+                {% if c.is_used %}
+                  <span class="tag tag-used">Redeemed</span>
+                {% else %}
+                  <span class="tag tag-active">Unused</span>
+                {% endif %}
+              </td>
+              <td>{{ c.used_order_id or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="sans" style="color:var(--text-muted);">No quiz coupons have been generated yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

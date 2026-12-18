@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Bridal Heritage Quiz{% endblock %}
+
+{% block content %}
+<div class="card" style="background:linear-gradient(135deg,#5e101d 0%,#8a1c2e 100%);color:#fff;margin-bottom:1.5rem;border:2px solid var(--gold-bright);">
+  <h1 style="margin:0 0 0.4rem;">South Indian Bridal Jewelry Heritage Quiz</h1>
+  <p class="sans" style="margin:0;color:#f9ebd0;">
+    Learn the meaning behind traditional motifs and earn an exclusive single-use discount coupon stored securely in DynamoDB:
+    <strong>3/5 = 10% OFF</strong> &bull; <strong>4–5/5 = 15% OFF</strong>.
+  </p>
+</div>
+
+{% if quiz_result %}
+  <div class="card" style="margin-bottom:1.5rem;border-left:5px solid var(--gold-bright);">
+    <h2 style="margin-top:0;color:var(--maroon-dark);">
+      Your Score: {{ quiz_result.score }} / {{ quiz_result.total }}
+      {% if quiz_result.earned_coupon %}
+        <span class="tag tag-active" style="margin-left:0.5rem;">Earned {{ quiz_result.discount_percent }}% OFF</span>
+      {% endif %}
+    </h2>
+    {% if quiz_result.earned_coupon %}
+      <div class="alert alert-success">
+        Coupon Code: <strong style="font-size:1.1rem;">{{ quiz_result.earned_coupon.coupon_code }}</strong>
+        ({{ quiz_result.earned_coupon.discount_percent }}% discount, valid for 30 days). It has been pre-selected for your checkout!
+        <div style="margin-top:0.5rem;">
+          <a href="{{ url_for('cart') }}" class="btn btn-emerald btn-sm">Go to Cart &amp; Checkout</a>
+        </div>
+      </div>
+    {% endif %}
+
+    <h3 class="sans" style="font-size:1rem;margin-bottom:0.75rem;">Answer Explanations</h3>
+    {% for b in quiz_result.breakdown %}
+      <div style="padding:0.75rem;border:1px solid var(--border-soft);border-radius:8px;margin-bottom:0.65rem;background:{{ '#f4fbf6' if b.is_correct else '#fff8f8' }};">
+        <div class="sans" style="font-weight:700;">{{ loop.index }}. {{ b.question }}</div>
+        <div class="sans" style="font-size:0.9rem;margin-top:0.25rem;">
+          Your answer: <strong>{{ b.chosen_text }}</strong>
+          {% if b.is_correct %}
+            <span class="tag tag-active">Correct</span>
+          {% else %}
+            <span class="tag tag-expired">Incorrect</span> &bull; Correct answer: <strong>{{ b.correct_text }}</strong>
+          {% endif %}
+        </div>
+        <p class="sans" style="margin:0.35rem 0 0;font-size:0.88rem;color:var(--text-muted);">{{ b.explanation }}</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start;">
+  <section class="card">
+    <h2 style="margin-top:0;color:var(--maroon-dark);">Answer All 5 Questions</h2>
+    {% if not current_user_email %}
+      <div class="alert alert-info">
+        You can preview the questions below, and <a href="{{ url_for('login', next=url_for('quiz')) }}"><strong>sign in</strong></a> (or <a href="{{ url_for('register') }}"><strong>register</strong></a>) to submit and save your reward coupon.
+      </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('quiz') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for q in questions %}
+        <fieldset style="border:1px solid var(--border-soft);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+          <legend style="font-weight:700;color:var(--maroon-dark);padding:0 0.4rem;">
+            Question {{ loop.index }}
+          </legend>
+          <p style="margin:0 0 0.65rem;font-weight:600;">{{ q.question }}</p>
+          {% for key, label in q.options.items() %}
+            <label class="sans" style="display:block;padding:0.35rem 0.5rem;border-radius:6px;cursor:pointer;font-size:0.94rem;">
+              <input type="radio" name="{{ q.id }}" value="{{ key }}"
+                {% if submitted_answers.get(q.id) == key %}checked{% endif %} required>
+              {{ label }}
+            </label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary">Submit Quiz &amp; Claim Coupon</button>
+    </form>
+  </section>
+
+  <aside class="card">
+    <h2 style="margin-top:0;color:var(--maroon-dark);">My Earned Coupons</h2>
+    {% if current_user_email %}
+      {% if user_coupons %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Off</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in user_coupons %}
+                <tr>
+                  <td>
+                    <code>{{ c.coupon_code }}</code><br>
+                    <small style="color:var(--text-muted);">Score {{ c.quiz_score }}/{{ c.quiz_total }}</small>
+                  </td>
+                  <td><strong>{{ c.discount_percent }}%</strong></td>
+                  <td>
+                    {% if c.status_label == 'Active' %}
+                      <span class="tag tag-active">Active</span>
+                    {% elif c.status_label == 'Used' %}
+                      <span class="tag tag-used">Used</span>
+                    {% else %}
+                      <span class="tag tag-expired">Expired</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="sans" style="color:var(--text-muted);">You haven't earned a quiz coupon yet. Complete the quiz with 3 or more correct answers!</p>
+      {% endif %}
+    {% else %}
+      <p class="sans" style="color:var(--text-muted);">Sign in to view your saved discount coupons.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

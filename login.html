@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:460px;margin:1.5rem auto;">
+  <h1 style="margin-top:0;color:var(--maroon-dark);">Sign In</h1>
+  <p class="sans" style="color:var(--text-muted);margin-top:0;">
+    Sign in to manage your bridal wishlist, shopping cart, quiz coupons, and orders.
+  </p>
+
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+
+    <div class="form-group">
+      <label for="login-email">Email Address</label>
+      <input id="login-email" type="email" name="email" value="{{ email }}" required autocomplete="email" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" name="password" required autocomplete="current-password" class="form-control">
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+  </form>
+
+  <p class="sans" style="margin:1rem 0 0;font-size:0.9rem;text-align:center;">
+    New to Swarna Bridal Jewels? <a href="{{ url_for('register') }}"><strong>Create an account</strong></a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0;color:var(--maroon-dark);">Order History</h1>
+    <p class="sans" style="margin:0.25rem 0 0;color:var(--text-muted);">All confirmed bridal orders and applied quiz discounts stored in DynamoDB.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-outline">Continue Shopping</a>
+</div>
+
+{% if orders %}
+  {% for order in orders %}
+    <article class="card" style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-bottom:1px solid var(--border-soft);padding-bottom:0.75rem;margin-bottom:0.9rem;">
+        <div>
+          <strong style="font-size:1.05rem;color:var(--maroon-dark);">{{ order.order_id }}</strong>
+          <div class="sans" style="font-size:0.85rem;color:var(--text-muted);">Placed on {{ order.created_at }}</div>
+        </div>
+        <div style="display:flex;gap:0.6rem;align-items:center;">
+          <span class="tag tag-active">{{ order.status }}</span>
+          <strong style="font-size:1.15rem;color:var(--maroon);">{{ order.final_total_inr|inr }}</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Piece</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in order['items'] %}
+              <tr>
+                <td>{{ line.name }}</td>
+                <td>{{ line.unit_price_inr|inr }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ line.line_total_inr|inr }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sans" style="margin-top:0.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:0.9rem;color:var(--text-muted);">
+        <div>
+          <strong>Ship To:</strong> {{ order.shipping_name }} &bull; {{ order.shipping_phone }}<br>
+          {{ order.shipping_address }}
+          {% if order.order_note %}<br><em>Note: {{ order.order_note }}</em>{% endif %}
+        </div>
+        <div style="text-align:right;">
+          Subtotal: {{ order.subtotal_inr|inr }}<br>
+          {% if order.coupon_code and order.coupon_code != 'NONE' %}
+            <span style="color:var(--emerald);">Coupon <code>{{ order.coupon_code }}</code> ({{ order.discount_percent }}%): &minus;{{ order.discount_amount_inr|inr }}</span><br>
+          {% endif %}
+          <strong style="color:var(--text-main);">Paid (Lab COD): {{ order.final_total_inr|inr }}</strong>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="card" style="text-align:center;padding:2.5rem;">
+    <h2>No orders placed yet</h2>
+    <p class="sans" style="color:var(--text-muted);">Take the Heritage Quiz for up to 15% off and place your first bridal order.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Explore Collection</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0;color:var(--maroon-dark);">Your Bridal Cart</h1>
+    <p class="sans" style="margin:0.25rem 0 0;color:var(--text-muted);">Review quantities and apply a Heritage Quiz coupon at checkout.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-outline">Continue Browsing</a>
+</div>
+
+{% if issues %}
+  <div class="alert alert-error">
+    <strong>Please resolve the following before checkout:</strong>
+    <ul style="margin:0.4rem 0 0 1.2rem;">
+      {% for issue in issues %}
+        <li>{{ issue }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% if cart_items %}
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.25rem;align-items:start;">
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Line Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ci in cart_items %}
+            <tr>
+              <td>
+                <a href="{{ url_for('item_detail', item_id=ci.item_id) }}"><strong>{{ ci.name }}</strong></a><br>
+                <small style="color:var(--text-muted);">{{ ci.craftsmanship }} &bull; {{ ci.stock_qty }} in stock</small>
+              </td>
+              <td>{{ ci.unit_price_inr|inr }}</td>
+              <td>
+                <form method="post" action="{{ url_for('update_cart', item_id=ci.item_id) }}" style="display:flex;gap:0.35rem;align-items:center;margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label for="qty-{{ ci.item_id }}" class="sans" style="position:absolute;left:-9999px;">Quantity for {{ ci.name }}</label>
+                  <input id="qty-{{ ci.item_id }}" type="number" name="quantity" value="{{ ci.quantity }}" min="0" max="{{ [10, ci.stock_qty]|min }}" class="form-control" style="width:72px;padding:0.32rem 0.45rem;">
+                  <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                </form>
+              </td>
+              <td><strong>{{ ci.line_total_inr|inr }}</strong></td>
+              <td>
+                <form method="post" action="{{ url_for('remove_from_cart', item_id=ci.item_id) }}" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="card">
+      <h2 style="margin-top:0;color:var(--maroon-dark);">Order Summary</h2>
+      <div class="sans" style="display:flex;justify-content:space-between;margin-bottom:0.75rem;font-size:1.05rem;">
+        <span>Subtotal</span>
+        <strong>{{ subtotal|inr }}</strong>
+      </div>
+
+      {% if active_coupons %}
+        <div style="background:#eaf7ef;border:1px solid #b7dfc6;border-radius:8px;padding:0.8rem;margin-bottom:1rem;">
+          <div class="sans" style="font-size:0.85rem;font-weight:700;color:var(--emerald);margin-bottom:0.35rem;">
+            Your Active Quiz Coupons
+          </div>
+          <ul class="sans" style="margin:0;padding-left:1.1rem;font-size:0.86rem;">
+            {% for c in active_coupons %}
+              <li><code>{{ c.coupon_code }}</code> &mdash; {{ c.discount_percent }}% OFF</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <div style="background:var(--bg-warm);border-radius:8px;padding:0.8rem;margin-bottom:1rem;" class="sans">
+          <small>No active quiz coupons yet. <a href="{{ url_for('quiz') }}"><strong>Take the Heritage Quiz</strong></a> to earn up to 15% off!</small>
+        </div>
+      {% endif %}
+
+      <a href="{{ url_for('checkout') }}" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a>
+    </aside>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center;padding:2.5rem;">
+    <h2>Your shopping cart is empty</h2>
+    <p class="sans" style="color:var(--text-muted);">Explore our South Indian bridal collection and add pieces you love.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Explore Collection</a>
+  </div>
+{% endif %}
+{% endblock %}

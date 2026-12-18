@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--maroon-dark);">Secure Bridal Checkout</h1>
+
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:1.5rem;align-items:start;">
+  <section class="card">
+    <h2 style="margin-top:0;color:var(--maroon-dark);">1. Apply Quiz Coupon (Optional)</h2>
+    {% if applied_coupon %}
+      <div class="alert alert-success" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <span>
+          Applied Coupon: <strong>{{ applied_coupon.coupon_code }}</strong> ({{ discount_percent }}% OFF &mdash; saves {{ discount_amount|inr }})
+        </span>
+        <form method="post" action="{{ url_for('clear_coupon') }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-sm">Remove Coupon</button>
+        </form>
+      </div>
+    {% else %}
+      <form method="post" action="{{ url_for('apply_coupon') }}" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:end;margin-bottom:0.85rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="flex:1;min-width:200px;">
+          <label for="apply-coupon-input" class="sans" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">Coupon Code</label>
+          <input id="apply-coupon-input" type="text" name="coupon_code" placeholder="e.g. SWARNA15-A1B2C3" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-gold">Apply Coupon</button>
+      </form>
+
+      {% if active_coupons %}
+        <div class="sans" style="font-size:0.88rem;">
+          <strong>Quick-apply your active coupons:</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.45rem;">
+            {% for c in active_coupons %}
+              <form method="post" action="{{ url_for('apply_coupon') }}" style="margin:0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="coupon_code" value="{{ c.coupon_code }}">
+                <button type="submit" class="btn btn-outline btn-sm">{{ c.coupon_code }} ({{ c.discount_percent }}% OFF)</button>
+              </form>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <hr style="border:none;border-top:1px solid var(--border-soft);margin:1.4rem 0;">
+
+    <h2 style="margin-top:0;color:var(--maroon-dark);">2. Delivery Details (Lab Simulation)</h2>
+    <p class="sans" style="font-size:0.88rem;color:var(--text-muted);margin-top:0;">
+      This student lab records a simulated Cash-on-Delivery order atomically in DynamoDB using <code>TransactWriteItems</code>. Do not enter real sensitive personal data.
+    </p>
+
+    <form method="post" action="{{ url_for('checkout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if applied_coupon %}
+        <input type="hidden" name="coupon_code" value="{{ applied_coupon.coupon_code }}">
+      {% endif %}
+
+      <div class="form-group">
+        <label for="shipping_name">Recipient Full Name</label>
+        <input id="shipping_name" type="text" name="shipping_name" value="{{ shipping_name }}" required minlength="2" maxlength="80" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="shipping_phone">Contact Phone (Synthetic / Lab Number)</label>
+        <input id="shipping_phone" type="text" name="shipping_phone" value="{{ shipping_phone }}" placeholder="e.g. +91 90000 12345" required class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="shipping_address">Delivery Address (Synthetic / Lab Address)</label>
+        <textarea id="shipping_address" name="shipping_address" rows="3" required minlength="10" maxlength="300" class="form-control" placeholder="e.g. 14 Temple Car Street, Mylapore, Chennai 600004">{{ shipping_address }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="order_note">Bridal Styling Note (Optional)</label>
+        <input id="order_note" type="text" name="order_note" value="{{ order_note }}" maxlength="250" placeholder="e.g. Muhurtham ceremony gift box" class="form-control">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.75rem;">
+        Place Order ({{ final_total|inr }})
+      </button>
+    </form>
+  </section>
+
+  <aside class="card">
+    <h2 style="margin-top:0;color:var(--maroon-dark);">Order Summary</h2>
+    <table>
+      <tbody>
+        {% for ci in cart_items %}
+          <tr>
+            <td>
+              <strong>{{ ci.name }}</strong><br>
+              <small style="color:var(--text-muted);">{{ ci.quantity }} &times; {{ ci.unit_price_inr|inr }}</small>
+            </td>
+            <td style="text-align:right;"><strong>{{ ci.line_total_inr|inr }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="sans" style="margin-top:1rem;font-size:0.96rem;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+        <span>Subtotal</span>
+        <span>{{ subtotal|inr }}</span>
+      </div>
+      {% if applied_coupon %}
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;color:var(--emerald);">
+          <span>Quiz Discount ({{ applied_coupon.coupon_code }}, {{ discount_percent }}%)</span>
+          <span>&minus;{{ discount_amount|inr }}</span>
+        </div>
+      {% endif %}
+      <div style="display:flex;justify-content:space-between;border-top:2px solid var(--border-soft);padding-top:0.65rem;font-size:1.15rem;color:var(--maroon-dark);">
+        <strong>Final Total</strong>
+        <strong>{{ final_total|inr }}</strong>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

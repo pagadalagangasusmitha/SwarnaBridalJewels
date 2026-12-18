@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Swarna Bridal Jewels{% endblock %} | South Indian Heritage Jewelry</title>
+  <style>
+    :root {
+      --bg-ivory: #fbf7f0;
+      --bg-card: #ffffff;
+      --bg-warm: #f5ebd9;
+      --maroon: #6e1423;
+      --maroon-dark: #4b0b16;
+      --gold: #b8860b;
+      --gold-bright: #d4a017;
+      --gold-soft: #f3e2b3;
+      --emerald: #1b5e3a;
+      --text-main: #2a1d17;
+      --text-muted: #6a564c;
+      --border-soft: #e3d3b9;
+      --danger: #a61b1b;
+      --success: #1b5e3a;
+      --info: #7c4d00;
+      --shadow: 0 4px 16px rgba(75, 11, 22, 0.08);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Georgia", "Times New Roman", serif;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: var(--maroon); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Top Heritage Banner & Nav */
+    .top-strip {
+      background: var(--maroon-dark);
+      color: var(--gold-soft);
+      font-size: 0.84rem;
+      padding: 0.4rem 1rem;
+      text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    header.navbar {
+      background: var(--maroon);
+      color: #fff;
+      border-bottom: 3px solid var(--gold-bright);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .brand:hover { text-decoration: none; color: var(--gold-soft); }
+    .brand-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--gold-soft);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    nav.nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.92rem;
+    }
+
+    nav.nav-links a, nav.nav-links button.nav-btn {
+      color: #fff;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    nav.nav-links a:hover, nav.nav-links button.nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(212, 160, 23, 0.5);
+      text-decoration: none;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: var(--gold-bright);
+      color: var(--maroon-dark);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.25rem;
+    }
+
+    main.container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    /* Flash Messages */
+    .flash-stack { margin-bottom: 1.25rem; }
+    .alert {
+      padding: 0.85rem 1.1rem;
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+      border-left: 4px solid;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.95rem;
+    }
+    .alert-success { background: #eaf7ef; border-color: var(--success); color: #13472b; }
+    .alert-error   { background: #fdecec; border-color: var(--danger); color: #7a1212; }
+    .alert-info    { background: #fff7e6; border-color: var(--gold); color: #664200; }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary { background: var(--maroon); color: #fff; }
+    .btn-primary:hover { background: var(--maroon-dark); }
+    .btn-gold { background: var(--gold-bright); color: var(--maroon-dark); }
+    .btn-gold:hover { background: #c18f10; }
+    .btn-outline { background: #fff; color: var(--maroon); border-color: var(--maroon); }
+    .btn-outline:hover { background: var(--bg-warm); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #14472b; }
+    .btn-danger { background: #fff; color: var(--danger); border-color: #e4b4b4; }
+    .btn-danger:hover { background: #fdecec; }
+    .btn-sm { padding: 0.38rem 0.72rem; font-size: 0.84rem; }
+
+    /* Forms */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.92rem;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #cdb99c;
+      border-radius: 6px;
+      font-size: 0.96rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fff;
+      color: var(--text-main);
+    }
+    .form-control:focus {
+      outline: 2px solid rgba(184, 134, 11, 0.35);
+      border-color: var(--gold);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 0.72rem 0.8rem;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: var(--bg-warm); color: var(--maroon-dark); font-weight: 700; }
+
+    .tag {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-warm);
+      color: var(--maroon-dark);
+      border: 1px solid var(--border-soft);
+    }
+    .tag-active { background: #eaf7ef; color: var(--emerald); border-color: #b7dfc6; }
+    .tag-used { background: #f0ece6; color: var(--text-muted); }
+    .tag-expired { background: #fdecec; color: var(--danger); border-color: #f3c4c4; }
+
+    footer {
+      background: var(--maroon-dark);
+      color: var(--gold-soft);
+      padding: 1.4rem 1.25rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.86rem;
+      border-top: 3px solid var(--gold);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    @media (max-width: 760px) {
+      .nav-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="top-strip">
+    Handcrafted South Indian Bridal Heritage &bull; Play the Heritage Quiz to earn up to 15% OFF &bull; Powered by Flask, AWS EC2, IAM &amp; DynamoDB
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="#d4a017" stroke="#fff4d1" stroke-width="2"/>
+          <path d="M20 7 L25 17 L20 33 L15 17 Z" fill="#6e1423"/>
+          <circle cx="20" cy="18" r="4" fill="#1b5e3a" stroke="#fff4d1" stroke-width="1.2"/>
+        </svg>
+        <span>
+          Swarna Bridal Jewels
+          <span class="brand-sub">South Indian Temple &amp; Bridal Collection</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}">Collection</a>
+        <a href="{{ url_for('quiz') }}">Heritage Quiz</a>
+        {% if current_user_email %}
+          <a href="{{ url_for('wishlist') }}">
+            Wishlist <span class="badge-pill">{{ header_wishlist_count }}</span>
+          </a>
+          <a href="{{ url_for('cart') }}">
+            Cart <span class="badge-pill">{{ header_cart_count }}</span>
+          </a>
+          <a href="{{ url_for('orders') }}">Orders</a>
+          {% if current_user_role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Shop Admin</a>
+          {% endif %}
+          <form action="{{ url_for('logout') }}" method="post" style="display:inline;margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="nav-btn">Sign Out ({{ current_user_name.split()[0] }})</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}">Sign In</a>
+          <a href="{{ url_for('register') }}" class="btn btn-gold btn-sm" style="color:#4b0b16;">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category in ['success','error','info'] else 'info' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Swarna Bridal Jewels</strong> &mdash; Curated Kanjeevaram, Nagercoil Kemp, Nakshi &amp; Kasu Mala bridal jewelry.
+      </div>
+      <div>
+        AWS Student Cloud Lab &bull; Synthetic sample catalog &amp; lab checkout only (no real payment processing).
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

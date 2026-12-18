@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem;">
+  <div>
+    <h1 style="margin:0;color:var(--maroon-dark);">Saved Bridal Wishlist</h1>
+    <p class="sans" style="margin:0.25rem 0 0;color:var(--text-muted);">Your favourite South Indian pieces stored securely in Amazon DynamoDB.</p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn btn-outline">Explore Collection</a>
+</div>
+
+{% if saved_items %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Jewelry Piece</th>
+          <th>Craftsmanship</th>
+          <th>Occasion</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in saved_items %}
+          {% set item = entry.item %}
+          <tr>
+            <td>
+              <a href="{{ url_for('item_detail', item_id=item.item_id) }}"><strong>{{ item.name }}</strong></a><br>
+              <small style="color:var(--text-muted);">{{ item.category }} &bull; {{ item.weight_grams }}g</small>
+            </td>
+            <td>{{ item.craftsmanship }}</td>
+            <td>{{ item.occasion }}</td>
+            <td><strong>{{ item.price_inr|inr }}</strong></td>
+            <td>
+              {% if item.is_active and item.stock_qty|int > 0 %}
+                <span class="tag tag-active">{{ item.stock_qty }} available</span>
+              {% else %}
+                <span class="tag tag-expired">Unavailable</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+                {% if item.is_active and item.stock_qty|int > 0 %}
+                  <form method="post" action="{{ url_for('move_wishlist_to_cart', item_id=item.item_id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary btn-sm">Move to Cart</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('remove_from_wishlist', item_id=item.item_id) }}" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card" style="text-align:center;padding:2.5rem;">
+    <h2>Your wishlist is empty</h2>
+    <p class="sans" style="color:var(--text-muted);">Save Kemp chokers, Kasu Malas, or Nakshi Jhumkas while browsing so you can compare them later.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Bridal Collection</a>
+  </div>
+{% endif %}
+{% endblock %}
